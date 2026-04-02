@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Art of Networking — Practice</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#faf8f5;--white:#ffffff;--ink:#1a1a1a;--muted:#6b6860;--faint:#e8e4de;--faint2:#f2efe9;
+  --coral:#e8573a;--coral-dim:rgba(232,87,58,.09);--coral-bd:rgba(232,87,58,.25);
+  --teal:#2a7d6f;--teal-dim:rgba(42,125,111,.1);--teal-bd:rgba(42,125,111,.3);
+  --amber:#c97b1a;--amber-dim:rgba(201,123,26,.1);--amber-bd:rgba(201,123,26,.3);
+  --purple:#5b48b8;--purple-dim:rgba(91,72,184,.09);--purple-bd:rgba(91,72,184,.25);
+  --ok:#2a7d6f;--ko:#c0392b;--r:10px;--rl:16px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:'Sora',sans-serif;font-size:15px;line-height:1.7}
+.hero{background:var(--coral);color:#fff;padding:44px 32px 36px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-100px;right:-60px;width:300px;height:300px;border-radius:50%;border:60px solid rgba(255,255,255,.07);pointer-events:none}
+.hero-tag{font-size:10px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;opacity:.8;margin-bottom:12px}
+.hero h1{font-family:'Playfair Display',serif;font-size:46px;line-height:1.05;margin-bottom:10px}
+.hero h1 em{font-style:italic;font-weight:400}
+.hero p{font-size:13px;opacity:.85;max-width:440px;line-height:1.6}
+.hero-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.hero-pill{font-size:11px;font-weight:500;padding:4px 12px;border-radius:20px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3)}
+.nav-wrap{background:var(--white);border-bottom:1px solid var(--faint);padding:0 32px;position:sticky;top:0;z-index:10}
+.nav-inner{display:flex;overflow-x:auto}
+.ntab{font-family:'Sora',sans-serif;font-size:12px;font-weight:500;padding:14px 16px;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;background:none;border-top:none;border-left:none;border-right:none;white-space:nowrap;transition:color .15s}
+.ntab:hover{color:var(--ink)}
+.ntab.active{color:var(--coral);border-bottom-color:var(--coral)}
+.prog-wrap{padding:16px 32px 0}
+.prog-track{height:3px;background:var(--faint);border-radius:2px;margin-bottom:6px}
+.prog-fill{height:3px;background:var(--coral);border-radius:2px;transition:width .5s;width:0%}
+.prog-row{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+.screen{display:none;padding:28px 32px 60px}
+.screen.active{display:block}
+.s-tag{font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px}
+.s-tag.coral{color:var(--coral)}.s-tag.teal{color:var(--teal)}.s-tag.amber{color:var(--amber)}.s-tag.purple{color:var(--purple)}
+.s-title{font-family:'Playfair Display',serif;font-size:26px;line-height:1.2;margin-bottom:6px}
+.s-desc{font-size:13px;color:var(--muted);margin-bottom:24px;max-width:560px;line-height:1.6}
+.card{background:var(--white);border:1px solid var(--faint);border-radius:var(--rl);padding:20px 22px;margin-bottom:12px}
+.ctag{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px}
+.ctag.coral{color:var(--coral)}.ctag.teal{color:var(--teal)}.ctag.amber{color:var(--amber)}.ctag.purple{color:var(--purple)}
+.q-text{font-size:14px;line-height:1.7;margin-bottom:14px}
+.q-ctx{font-size:12px;font-style:italic;color:var(--muted);background:var(--faint2);padding:8px 12px;border-radius:8px;margin-bottom:12px;border-left:2px solid var(--faint)}
+.opts{display:grid;gap:8px}
+.opt{background:var(--bg);border:1px solid var(--faint);border-radius:var(--r);padding:11px 14px;font-size:13px;cursor:pointer;text-align:left;font-family:'Sora',sans-serif;color:var(--ink);transition:all .15s;line-height:1.4}
+.opt:hover{border-color:var(--coral);color:var(--coral);background:var(--coral-dim)}
+.opt.correct{background:var(--teal-dim);border-color:var(--teal-bd);color:var(--ok);cursor:default}
+.opt.wrong{background:rgba(192,57,43,.08);border-color:rgba(192,57,43,.3);color:var(--ko);cursor:default}
+.opt.revealed{background:var(--teal-dim);border-color:var(--teal-bd);color:var(--ok);cursor:default;opacity:.6}
+.opt:disabled{cursor:default}
+.fb{margin-top:12px;padding:12px 14px;border-radius:var(--r);font-size:13px;line-height:1.6;display:none}
+.fb.show{display:block}
+.fb.ok{background:var(--teal-dim);color:var(--ok);border:1px solid var(--teal-bd)}
+.fb.ko{background:rgba(192,57,43,.08);color:var(--ko);border:1px solid rgba(192,57,43,.2)}
+.match-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.mcol-lbl{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.mi{padding:11px 14px;border-radius:var(--r);border:1px solid var(--faint);font-size:13px;line-height:1.5;cursor:pointer;background:var(--white);transition:all .15s}
+.mi:hover{border-color:var(--coral);background:var(--coral-dim)}
+.mi.sel{background:var(--coral-dim);border-color:var(--coral);color:var(--coral)}
+.mi.matched{background:var(--teal-dim);border-color:var(--teal-bd);color:var(--ok);cursor:default}
+.mi.flash{background:rgba(192,57,43,.08);border-color:rgba(192,57,43,.3);color:var(--ko)}
+.mfb{margin-top:10px;font-size:13px;padding:10px 14px;border-radius:var(--r);display:none}
+.mfb.show{display:block}
+.mfb.ok{background:var(--teal-dim);color:var(--ok);border:1px solid var(--teal-bd)}
+.mfb.ko{background:rgba(192,57,43,.08);color:var(--ko);border:1px solid rgba(192,57,43,.2)}
+.fill-s{font-size:14px;line-height:2.6;margin-bottom:6px}
+.blank{display:inline-block;min-width:120px;border-bottom:2px solid var(--coral);padding:0 6px;cursor:pointer;color:var(--muted);font-style:italic;font-size:13px;text-align:center;transition:color .15s}
+.blank:hover{color:var(--coral)}
+.blank.filled{color:var(--ink);font-style:normal;border-bottom-color:var(--amber)}
+.blank.correct{border-bottom-color:var(--ok);color:var(--ok);font-style:normal;cursor:default}
+.blank.wrong{border-bottom-color:var(--ko);color:var(--ko);font-style:normal}
+.wb{display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px;background:var(--faint2);border-radius:var(--rl);margin-bottom:20px;border:1px solid var(--faint)}
+.wb-lbl{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);width:100%;margin-bottom:6px}
+.chip{background:var(--white);border:1px solid var(--faint);border-radius:20px;padding:5px 14px;font-size:13px;cursor:pointer;font-family:'Sora',sans-serif;color:var(--ink);transition:all .15s}
+.chip:hover{border-color:var(--coral);color:var(--coral);background:var(--coral-dim)}
+.chip.sel{border-color:var(--coral);color:var(--coral);background:var(--coral-dim);outline:2px solid rgba(232,87,58,.25)}
+.chip.used{opacity:.3;pointer-events:none;text-decoration:line-through}
+.tf-block{background:var(--white);border:1px solid var(--faint);border-radius:var(--rl);padding:18px 20px;margin-bottom:10px}
+.ds{font-size:14px;font-style:italic;color:var(--muted);border-left:3px solid var(--coral);padding-left:12px;margin-bottom:14px;line-height:1.6}
+.rs-row{display:flex;align-items:flex-start;gap:10px;font-size:14px;line-height:2;flex-wrap:wrap}
+.rs-prefix{color:var(--muted);white-space:nowrap;padding-top:2px;flex-shrink:0}
+.tfi{border:none;border-bottom:2px solid var(--faint);background:transparent;font-family:'Sora',sans-serif;font-size:14px;color:var(--ink);padding:2px 6px;outline:none;min-width:200px;flex:1;transition:border-color .2s}
+.tfi:focus{border-bottom-color:var(--coral)}
+.tfi.correct{border-bottom-color:var(--ok);color:var(--ok)}
+.tfi.wrong{border-bottom-color:var(--ko);color:var(--ko)}
+.chk-btn{background:var(--coral);color:#fff;border:none;border-radius:8px;padding:8px 18px;font-size:12px;font-weight:500;cursor:pointer;font-family:'Sora',sans-serif;transition:background .15s;margin-top:10px}
+.chk-btn:hover{background:#cf4a2f}
+.reveal-lnk{font-size:12px;color:var(--muted);cursor:pointer;text-decoration:underline;margin-left:10px}
+.ans-rev{font-size:13px;color:var(--teal);margin-top:8px;display:none;background:var(--teal-dim);padding:8px 12px;border-radius:8px;border:1px solid var(--teal-bd)}
+.nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:28px;gap:12px}
+.btn{background:var(--white);border:1px solid var(--faint);border-radius:var(--r);padding:10px 22px;font-size:13px;font-weight:500;cursor:pointer;font-family:'Sora',sans-serif;color:var(--ink);transition:all .15s}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--coral);color:#fff;border-color:var(--coral)}
+.btn.primary:hover{background:#cf4a2f}
+.btn:disabled{opacity:.35;pointer-events:none}
+.r-wrap{text-align:center;padding:24px 0 32px}
+.r-pct{font-family:'Playfair Display',serif;font-size:72px;color:var(--coral);line-height:1;margin-bottom:8px}
+.r-msg{font-size:15px;color:var(--muted);margin-bottom:28px;line-height:1.6}
+.r-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:28px}
+.rc{background:var(--white);border:1px solid var(--faint);border-radius:var(--rl);padding:14px;text-align:center}
+.rc-num{font-family:'Playfair Display',serif;font-size:26px;color:var(--coral);margin-bottom:3px}
+.rc-lbl{font-size:11px;color:var(--muted)}
+@media(max-width:560px){
+  .hero h1{font-size:34px}
+  .hero,.screen,.prog-wrap{padding-left:18px;padding-right:18px}
+  .nav-wrap{padding:0 18px}
+  .match-grid{grid-template-columns:1fr}
+  .r-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-tag">ESL · B2 / C1 · Business English</div>
+  <h1>The art of <em>networking</em></h1>
+  <p>Practise vocabulary, reported speech, whether…or and might — all in the context of professional networking.</p>
+  <div class="hero-pills">
+    <span class="hero-pill">Networking vocabulary</span>
+    <span class="hero-pill">Reported speech</span>
+    <span class="hero-pill">Whether…or</span>
+    <span class="hero-pill">Might</span>
+  </div>
+</div>
+
+<div class="nav-wrap">
+  <div class="nav-inner">
+    <button class="ntab active" onclick="goTab(0,this)">1 · Vocabulary</button>
+    <button class="ntab" onclick="goTab(1,this)">2 · Reported speech</button>
+    <button class="ntab" onclick="goTab(2,this)">3 · Whether…or</button>
+    <button class="ntab" onclick="goTab(3,this)">4 · Might</button>
+    <button class="ntab" onclick="goTab(4,this)">5 · Mix it up</button>
+    <button class="ntab" onclick="goTab(5,this)">Results</button>
+  </div>
+</div>
+
+<div class="prog-wrap">
+  <div class="prog-track"><div class="prog-fill" id="prog"></div></div>
+  <div class="prog-row"><span id="prog-txt">0% complete</span><span id="pts-txt">0 points</span></div>
+</div>
+
+<div id="t0" class="screen active">
+  <div class="s-tag coral">Section 1</div>
+  <div class="s-title">Networking vocabulary</div>
+  <div class="s-desc">First, match each phrase to its definition. Then fill in the blanks using the word bank.</div>
+  <div id="vocab-match"></div>
+  <div class="s-tag coral" style="margin-top:28px;display:block">Fill in the blanks</div>
+  <div style="font-size:13px;color:var(--muted);margin-bottom:16px;margin-top:6px">Select a phrase from the bank, then click the blank to fill it in.</div>
+  <div class="wb" id="vocab-bank"></div>
+  <div id="vocab-fill"></div>
+  <div class="nav-row"><span></span><button class="btn primary" onclick="goTab(1,document.querySelectorAll('.ntab')[1])">Next: Reported speech →</button></div>
+</div>
+
+<div id="t1" class="screen">
+  <div class="s-tag teal">Section 2</div>
+  <div class="s-title">Reported speech</div>
+  <div class="s-desc">Transform each sentence into reported speech. Remember: tense backshift, pronoun changes, and time expression changes.</div>
+  <div class="card" style="background:var(--faint2);border:none;margin-bottom:20px">
+    <div class="ctag teal">Quick reference</div>
+    <div style="font-size:13px;color:var(--muted);line-height:1.8">
+      Present Simple → Past Simple &nbsp;|&nbsp; Present Continuous → Past Continuous &nbsp;|&nbsp; Present Perfect → Past Perfect<br>
+      Past Simple → Past Perfect &nbsp;|&nbsp; will → would &nbsp;|&nbsp; can → could &nbsp;|&nbsp; must → had to<br>
+      now → then &nbsp;|&nbsp; this week → that week &nbsp;|&nbsp; next week → the following week &nbsp;|&nbsp; last month → the previous month
+    </div>
+  </div>
+  <div id="rs-container"></div>
+  <div class="nav-row">
+    <button class="btn" onclick="goTab(0,document.querySelectorAll('.ntab')[0])">← Back</button>
+    <button class="btn primary" onclick="goTab(2,document.querySelectorAll('.ntab')[2])">Next: Whether…or →</button>
+  </div>
+</div>
+
+<div id="t2" class="screen">
+  <div class="s-tag amber">Section 3</div>
+  <div class="s-title">Whether…or</div>
+  <div class="s-desc">Choose the correct option. Think about whether you need <em>whether…or</em> to express two alternatives or uncertainty between choices.</div>
+  <div class="card" style="background:var(--faint2);border:none;margin-bottom:20px">
+    <div class="ctag amber">Quick reference</div>
+    <div style="font-size:13px;color:var(--muted);line-height:1.8">
+      <strong>whether…or</strong> = two alternatives / uncertainty between options<br>
+      <em>She didn't know whether to call or send an email.</em><br>
+      <em>It doesn't matter whether you're an introvert or an extrovert.</em><br>
+      <em>He asked whether I preferred online or face-to-face networking.</em>
+    </div>
+  </div>
+  <div id="whether-container"></div>
+  <div class="nav-row">
+    <button class="btn" onclick="goTab(1,document.querySelectorAll('.ntab')[1])">← Back</button>
+    <button class="btn primary" onclick="goTab(3,document.querySelectorAll('.ntab')[3])">Next: Might →</button>
+  </div>
+</div>
+
+<div id="t3" class="screen">
+  <div class="s-tag purple">Section 4</div>
+  <div class="s-title">Might — possibility</div>
+  <div class="s-desc">Choose the best option. Remember: <em>might</em> expresses possibility — something is not certain but it could happen.</div>
+  <div class="card" style="background:var(--faint2);border:none;margin-bottom:20px">
+    <div class="ctag purple">Quick reference</div>
+    <div style="font-size:13px;color:var(--muted);line-height:1.8">
+      <strong>might</strong> = it's possible (but not certain)<br>
+      <em>She might be looking for a new job.</em> (I think it's possible, but I'm not sure)<br>
+      <em>This tip might help you feel more confident.</em> (it could work, but there's no guarantee)<br>
+      Contrast: <strong>will</strong> (certain) &nbsp;|&nbsp; <strong>must</strong> (strong deduction) &nbsp;|&nbsp; <strong>might</strong> (possibility)
+    </div>
+  </div>
+  <div id="might-container"></div>
+  <div class="nav-row">
+    <button class="btn" onclick="goTab(2,document.querySelectorAll('.ntab')[2])">← Back</button>
+    <button class="btn primary" onclick="goTab(4,document.querySelectorAll('.ntab')[4])">Next: Mix it up →</button>
+  </div>
+</div>
+
+<div id="t4" class="screen">
+  <div class="s-tag coral">Section 5</div>
+  <div class="s-title">Mix it up — networking scenario</div>
+  <div class="s-desc">Read Maya's story and answer the questions using all four language points from this lesson.</div>
+  <div id="mix-container"></div>
+  <div class="nav-row">
+    <button class="btn" onclick="goTab(3,document.querySelectorAll('.ntab')[3])">← Back</button>
+    <button class="btn primary" onclick="goTab(5,document.querySelectorAll('.ntab')[5])">See results →</button>
+  </div>
+</div>
+
+<div id="t5" class="screen">
+  <div class="r-wrap">
+    <div class="r-pct" id="r-pct">—</div>
+    <div class="r-msg" id="r-msg">Complete the exercises to see your score.</div>
+    <div class="r-grid">
+      <div class="rc"><div class="rc-num" id="r-v">—</div><div class="rc-lbl">Vocabulary</div></div>
+      <div class="rc"><div class="rc-num" id="r-rs">—</div><div class="rc-lbl">Reported speech</div></div>
+      <div class="rc"><div class="rc-num" id="r-w">—</div><div class="rc-lbl">Whether…or</div></div>
+      <div class="rc"><div class="rc-num" id="r-m">—</div><div class="rc-lbl">Might</div></div>
+    </div>
+    <button class="btn primary" onclick="resetAll()" style="width:100%">Start over</button>
+  </div>
+</div>
+
+<script>
+const VM=[
+  {l:"expand your network",r:"meet more people who can be helpful for your career"},
+  {l:"reach out to someone",r:"contact someone, often for the first time"},
+  {l:"reconnect with someone",r:"get in touch again after not speaking for some time"},
+  {l:"overcome your fear",r:"deal with strong worries or doubts and take action"},
+  {l:"have something in common",r:"share similar interests, experiences or opinions"},
+  {l:"dormant ties",r:"contacts you haven't talked to for a long time"},
+];
+const VF=[
+  {b:"She finally decided to",blank:"reach out to",a:"a senior manager she admired on LinkedIn.",hint:"contact someone"},
+  {b:"After years of working remotely, he was determined to",blank:"expand his network",a:"by attending more industry events.",hint:"meet more people"},
+  {b:"I find it hard to talk to strangers when I feel we don't",blank:"have anything in common",a:".",hint:"share interests / opinions"},
+  {b:"She needed to",blank:"overcome her fear",a:"of public speaking before the conference.",hint:"deal with worries and take action"},
+  {b:"He sent a message to some",blank:"dormant ties",a:"just to say he was thinking of them.",hint:"old contacts you haven't spoken to"},
+];
+const RS=[
+  {ds:'"I am attending a networking event tonight and I will meet some interesting people," Ana told us.',prefix:"Ana told us that she",ans:"was attending a networking event that night and would meet some interesting people",hint:"Present Cont. → Past Cont. · will → would · tonight → that night"},
+  {ds:'"I have already reached out to three potential partners this week," James said.',prefix:"James said that he",ans:"had already reached out to three potential partners that week",hint:"Present Perfect → Past Perfect · this week → that week"},
+  {ds:'"We can help you expand your network if you join our group," the coach told me.',prefix:"The coach told me they",ans:"could help me expand my network if I joined their group",hint:"can → could · you → me · our → their · join → joined"},
+  {ds:'"I met a great contact last month and I will call her next week," Lisa said.',prefix:"Lisa said that she",ans:"had met a great contact the previous month and would call her the following week",hint:"Past Simple → Past Perfect · last month → the previous month · next week → the following week"},
+  {ds:'"I must overcome my fear of self-presentation," my colleague told me.',prefix:"My colleague told me they",ans:"had to overcome their fear of self-presentation",hint:"must → had to · my → their"},
+];
+const WH=[
+  {ctx:"Someone is deciding how to reconnect with an old colleague.",q:"She couldn't decide _____ to send an email _____ to call him directly.",opts:["if…or","whether…and","whether…or","weather…or"],ans:2,fb:"'Whether…or + infinitive' is used for uncertainty between two possible actions. 'If' introduces a condition, not a choice."},
+  {ctx:"A networking coach giving advice.",q:"It doesn't matter _____ you're an introvert _____ an extrovert — there are strategies for everyone.",opts:["whether…or","if…or","weather…or","whether…and"],ans:0,fb:"'Whether…or' = regardless of which one applies. It connects two contrasting possibilities."},
+  {ctx:"Thinking about a job offer received at a conference.",q:"I haven't decided _____ to accept the offer _____ look for something better.",opts:["whether…and","whether…or","if…or","either…whether"],ans:1,fb:"'Whether to do X or (to) do Y' — expressing indecision between two possible actions."},
+  {ctx:"Planning a networking event.",q:"The organiser asked the participants _____ they preferred to network face-to-face _____ online.",opts:["whether…or","if…and","weather…and","whether…and"],ans:0,fb:"In reported questions with two alternatives, we use 'whether…or'. The original question was: 'Do you prefer face-to-face or online?'"},
+  {ctx:"After meeting someone at a conference.",q:"She wasn't sure _____ to follow up immediately _____ wait a few days.",opts:["if…or","whether…or","either…or","whether…and"],ans:1,fb:"'Whether to [verb] or [verb]' — a very natural structure for expressing uncertainty between two actions."},
+];
+const MG=[
+  {ctx:"After a networking event.",q:"'I saw Sarah talking to the CEO for a long time.' — 'She _____ be looking for a new opportunity.'",opts:["must to","might","should","will definitely"],ans:1,fb:"'Might' expresses possibility — we're speculating based on observation, not stating a fact. 'Must' would be too strong here."},
+  {ctx:"Thinking about reaching out to someone.",q:"I _____ send him a LinkedIn message this week — I haven't decided yet.",opts:["will","might","must","should always"],ans:1,fb:"'Might' is correct because the speaker hasn't decided. There is uncertainty about the future action."},
+  {ctx:"Spotting someone at a conference.",q:"That person standing alone _____ be a great networking contact — she looks very senior.",opts:["might","will definitely","must to","should be"],ans:0,fb:"'Might be' = it's possible that she is. We're making a tentative observation, not a certain statement."},
+  {ctx:"Giving advice about networking anxiety.",q:"Pretending to be an extroverted character in a video game _____ help you feel more confident.",opts:["will always","must","might","should to"],ans:2,fb:"'Might' expresses that it's a possibility, not a guarantee. It's the right choice for tentative advice that may or may not work."},
+];
+const MIX=[
+  {ctx:"Maya is reporting what happened at the conference.",q:"Maya told her friend she _____ very nervous before the event, but she had managed to talk to four people.",opts:["is","has been","had been","was being"],ans:2,fb:"Reported speech: Simple Past 'was' → Past Perfect 'had been'. Maya said this after the event, so the past shifts back one step."},
+  {ctx:"Maya describing her dilemma after the conference.",q:"She wasn't sure _____ to follow up immediately _____ wait a few days.",opts:["if…and","whether…or","whether…and","if…or either"],ans:1,fb:"'Whether…or + infinitive' = uncertainty between two possible actions. Classic structure for expressing indecision."},
+  {ctx:"Maya speculating about the senior developer she met.",q:"He _____ be interested in her project — he seemed very enthusiastic during their conversation.",opts:["will","must to","might","should"],ans:2,fb:"'Might' = possibility based on observation. She's not certain, just making a reasonable speculation."},
+  {ctx:"Maya reporting what the developer told her.",q:"He told her that his company _____ hiring next month and she _____ a perfect fit.",opts:["is / is","was / would be","was / is","had been / will be"],ans:1,fb:"Double backshift: 'is hiring' (Pres. Cont.) → 'was hiring' (Past Cont.) · 'will be' → 'would be'. Both verbs shift because they were said in direct speech."},
+  {ctx:"Maya deciding her next step.",q:"She couldn't decide _____ to send her CV that week _____ wait for him to reach out first.",opts:["if…or","whether…or","whether…and","either…if"],ans:1,fb:"'Whether…or' + infinitive. Note 'that week' (not 'this week') because it's being reported from a later moment in time."},
+];
+
+let scores={v:0,rs:0,w:0,m:0,mx:0};
+let mSel={left:null,right:null},mDone=new Array(VM.length).fill(false),mScore=0;
+let fAns=new Array(VF.length).fill(''),selChip=null;
+let done={};
+
+function goTab(i,btn){
+  document.querySelectorAll('.ntab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('t'+i).classList.add('active');
+  if(i===5) buildResults();
+  upProg();
+}
+
+function upProg(){
+  const vGot=mScore+fAns.filter((a,i)=>a===VF[i].blank).length;
+  const total=VM.length+VF.length+RS.length+WH.length+MG.length+MIX.length;
+  const got=vGot+scores.rs+scores.w+scores.m+scores.mx;
+  const pct=Math.round(got/total*100);
+  document.getElementById('prog').style.width=pct+'%';
+  document.getElementById('prog-txt').textContent=pct+'% complete';
+  document.getElementById('pts-txt').textContent=got+' points';
+}
+
+function buildVocabMatch(){
+  const sL=[...VM].sort(()=>Math.random()-.5);
+  const sR=[...VM].sort(()=>Math.random()-.5);
+  let h=`<div class="card"><div class="ctag coral">Match the phrase to its definition — click one from each column</div><div class="match-grid"><div><div class="mcol-lbl">Phrase</div>`;
+  sL.forEach(p=>{const idx=VM.indexOf(p);h+=`<div class="mi${mDone[idx]?' matched':''}" data-k="${idx}" data-s="left" onclick="mClick(this)">${p.l}</div>`;});
+  h+=`</div><div><div class="mcol-lbl">Meaning</div>`;
+  sR.forEach(p=>{const idx=VM.indexOf(p);h+=`<div class="mi${mDone[idx]?' matched':''}" data-k="${idx}" data-s="right" onclick="mClick(this)">${p.r}</div>`;});
+  h+=`</div></div><div class="mfb" id="mfb"></div></div>`;
+  document.getElementById('vocab-match').innerHTML=h;
+}
+
+function mClick(el){
+  if(el.classList.contains('matched'))return;
+  const s=el.dataset.s;
+  if(mSel[s])document.querySelectorAll(`.mi[data-s="${s}"]`).forEach(e=>e.classList.remove('sel'));
+  mSel[s]=el;el.classList.add('sel');
+  if(mSel.left&&mSel.right){
+    const lk=parseInt(mSel.left.dataset.k),rk=parseInt(mSel.right.dataset.k);
+    const fb=document.getElementById('mfb');
+    if(lk===rk){
+      [mSel.left,mSel.right].forEach(e=>{e.classList.remove('sel');e.classList.add('matched');});
+      mDone[lk]=true;mScore++;scores.v=mScore;
+      fb.className='mfb show ok';fb.innerHTML=`<strong>Match!</strong> <em>${VM[lk].l}</em> = ${VM[lk].r}`;
+    } else {
+      const l=mSel.left,r=mSel.right;
+      l.classList.add('flash');r.classList.add('flash');
+      setTimeout(()=>{l.classList.remove('flash','sel');r.classList.remove('flash','sel');},700);
+      fb.className='mfb show ko';fb.innerHTML='<strong>Not a match.</strong> Think about what each phrase means in a professional context.';
+    }
+    mSel={left:null,right:null};upProg();
+  }
+}
+
+function buildVocabFill(){
+  const words=[...new Set(VF.map(f=>f.blank))].sort(()=>Math.random()-.5);
+  let bh=`<span class="wb-lbl">Word bank — select a phrase, then click the blank</span>`;
+  words.forEach(w=>{
+    const used=VF.some((f,i)=>f.blank===w&&fAns[i]===w);
+    bh+=`<span class="chip${used?' used':''}" id="ch_${w.replace(/\s+/g,'_')}" onclick="selC('${w}')">${w}</span>`;
+  });
+  document.getElementById('vocab-bank').innerHTML=bh;
+  let fh='';
+  VF.forEach((f,i)=>{
+    const ans=fAns[i],done=ans===f.blank,wrong=ans&&ans!==f.blank;
+    const cls=done?'correct':wrong?'wrong':ans?'filled':'';
+    fh+=`<div class="card"><div style="font-size:11px;color:var(--muted);margin-bottom:6px">hint: ${f.hint}</div>
+      <div class="fill-s">${f.b} <span class="blank${cls?' '+cls:''}" id="bl_${i}" onclick="fillB(${i})">${ans||'click to fill'}</span> ${f.a}</div>
+      ${done?'<div style="font-size:12px;color:var(--teal);margin-top:4px;font-weight:500">Correct!</div>':''}
+      ${wrong?'<div style="font-size:12px;color:var(--ko);margin-top:4px">Try a different phrase from the bank.</div>':''}
+    </div>`;
+  });
+  document.getElementById('vocab-fill').innerHTML=fh;
+}
+
+function selC(w){
+  selChip=w;
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('sel'));
+  const ch=document.getElementById('ch_'+w.replace(/\s+/g,'_'));
+  if(ch)ch.classList.add('sel');
+}
+function fillB(i){
+  if(!selChip)return;
+  fAns[i]=selChip;selChip=null;
+  scores.v=mScore+fAns.filter((a,j)=>a===VF[j].blank).length;
+  buildVocabFill();upProg();
+}
+
+function buildRS(){
+  document.getElementById('rs-container').innerHTML=RS.map((item,i)=>`
+    <div class="tf-block">
+      <div class="ctag teal">Sentence ${i+1} of ${RS.length}</div>
+      <div class="ds">${item.ds}</div>
+      <div class="rs-row">
+        <span class="rs-prefix">${item.prefix}</span>
+        <input class="tfi" id="rs_${i}" placeholder="type your answer…">
+      </div>
+      <button class="chk-btn" onclick="chkRS(${i})">Check</button>
+      <span class="reveal-lnk" onclick="revRS(${i})">show answer</span>
+      <div class="ans-rev" id="rsa_${i}"><strong>Answer:</strong> ${item.prefix} <em>${item.ans}</em><br><span style="font-size:11px;color:var(--muted);margin-top:4px;display:block">${item.hint}</span></div>
+      <div class="fb" id="rsfb_${i}"></div>
+    </div>`).join('');
+}
+function chkRS(i){
+  const inp=document.getElementById('rs_'+i),val=inp.value.trim().toLowerCase(),ans=RS[i].ans.toLowerCase();
+  const kw=ans.split(' ').filter(w=>w.length>3);
+  const hit=kw.filter(k=>val.includes(k)).length;
+  const fb=document.getElementById('rsfb_'+i);
+  if(hit>=kw.length*.65){
+    inp.classList.add('correct');inp.classList.remove('wrong');
+    fb.className='fb show ok';fb.innerHTML='<strong>Well done!</strong> You used the key reported speech structures correctly.';
+    if(!done['rs'+i]){done['rs'+i]=true;scores.rs++;upProg();}
+  } else {
+    inp.classList.add('wrong');inp.classList.remove('correct');
+    fb.className='fb show ko';fb.innerHTML='<strong>Not quite.</strong> Hint: '+RS[i].hint;
+  }
+}
+function revRS(i){document.getElementById('rsa_'+i).style.display='block';}
+
+function buildWH(){
+  document.getElementById('whether-container').innerHTML=WH.map((q,i)=>`
+    <div class="card" id="wq${i}">
+      <div class="ctag amber">Question ${i+1}</div>
+      <div class="q-ctx">${q.ctx}</div>
+      <div class="q-text">${q.q}</div>
+      <div class="opts">${q.opts.map((o,j)=>`<button class="opt" onclick="pickWH(${i},${j})" id="wo${i}_${j}">${o}</button>`).join('')}</div>
+      <div class="fb" id="whfb${i}"></div>
+    </div>`).join('');
+}
+function pickWH(qi,oi){
+  if(done['wh'+qi])return;done['wh'+qi]=true;
+  const q=WH[qi];document.querySelectorAll(`#wq${qi} .opt`).forEach(o=>o.disabled=true);
+  const fb=document.getElementById('whfb'+qi);
+  if(oi===q.ans){document.getElementById(`wo${qi}_${oi}`).classList.add('correct');fb.className='fb show ok';fb.innerHTML='<strong>Correct!</strong> '+q.fb;scores.w++;}
+  else{document.getElementById(`wo${qi}_${oi}`).classList.add('wrong');document.getElementById(`wo${qi}_${q.ans}`).classList.add('revealed');fb.className='fb show ko';fb.innerHTML='<strong>Not quite.</strong> '+q.fb;}
+  upProg();
+}
+
+function buildMG(){
+  document.getElementById('might-container').innerHTML=MG.map((q,i)=>`
+    <div class="card" id="mq${i}">
+      <div class="ctag purple">Question ${i+1}</div>
+      <div class="q-ctx">${q.ctx}</div>
+      <div class="q-text">${q.q}</div>
+      <div class="opts">${q.opts.map((o,j)=>`<button class="opt" onclick="pickMG(${i},${j})" id="mo${i}_${j}">${o}</button>`).join('')}</div>
+      <div class="fb" id="mgfb${i}"></div>
+    </div>`).join('');
+}
+function pickMG(qi,oi){
+  if(done['mg'+qi])return;done['mg'+qi]=true;
+  const q=MG[qi];document.querySelectorAll(`#mq${qi} .opt`).forEach(o=>o.disabled=true);
+  const fb=document.getElementById('mgfb'+qi);
+  if(oi===q.ans){document.getElementById(`mo${qi}_${oi}`).classList.add('correct');fb.className='fb show ok';fb.innerHTML='<strong>Correct!</strong> '+q.fb;scores.m++;}
+  else{document.getElementById(`mo${qi}_${oi}`).classList.add('wrong');document.getElementById(`mo${qi}_${q.ans}`).classList.add('revealed');fb.className='fb show ko';fb.innerHTML='<strong>Not quite.</strong> '+q.fb;}
+  upProg();
+}
+
+function buildMix(){
+  const story=`<div class="card" style="background:var(--faint2);border-color:var(--coral-bd);margin-bottom:20px">
+    <div class="ctag coral">Read Maya's story — then answer the questions</div>
+    <p style="font-size:14px;line-height:1.85;color:var(--muted)">Maya attended a tech conference last week. Later, she told her friend what happened: <em>"I was very nervous before the event, but I managed to talk to four people. One of them — a senior developer — told me he was looking for new collaborators. I didn't know whether to follow up immediately or wait a few days. He might be interested in working with me. He also said he would introduce me to his team the following month. I can't decide whether to send my CV this week or wait for him to reach out first."</em></p>
+  </div>`;
+  document.getElementById('mix-container').innerHTML=story+MIX.map((q,i)=>`
+    <div class="card" id="mxq${i}">
+      <div class="ctag coral">Question ${i+1} of ${MIX.length}</div>
+      <div class="q-ctx">${q.ctx}</div>
+      <div class="q-text">${q.q}</div>
+      <div class="opts">${q.opts.map((o,j)=>`<button class="opt" onclick="pickMX(${i},${j})" id="mxo${i}_${j}">${o}</button>`).join('')}</div>
+      <div class="fb" id="mxfb${i}"></div>
+    </div>`).join('');
+}
+function pickMX(qi,oi){
+  if(done['mx'+qi])return;done['mx'+qi]=true;
+  const q=MIX[qi];document.querySelectorAll(`#mxq${qi} .opt`).forEach(o=>o.disabled=true);
+  const fb=document.getElementById('mxfb'+qi);
+  if(oi===q.ans){document.getElementById(`mxo${qi}_${oi}`).classList.add('correct');fb.className='fb show ok';fb.innerHTML='<strong>Correct!</strong> '+q.fb;scores.mx++;}
+  else{document.getElementById(`mxo${qi}_${oi}`).classList.add('wrong');document.getElementById(`mxo${qi}_${q.ans}`).classList.add('revealed');fb.className='fb show ko';fb.innerHTML='<strong>Not quite.</strong> '+q.fb;}
+  upProg();
+}
+
+function buildResults(){
+  const vTotal=VM.length+VF.length;
+  const vGot=mScore+fAns.filter((a,i)=>a===VF[i].blank).length;
+  const total=vTotal+RS.length+WH.length+MG.length+MIX.length;
+  const got=vGot+scores.rs+scores.w+scores.m+scores.mx;
+  const pct=Math.round(got/total*100);
+  document.getElementById('r-pct').textContent=pct+'%';
+  let msg='Keep practising — review each section and try again.';
+  if(pct>=50)msg='Good effort! Focus on the sections you found harder.';
+  if(pct>=70)msg='Well done! You have a solid grasp of these structures.';
+  if(pct>=90)msg='Excellent! You\'ve mastered networking language and grammar.';
+  document.getElementById('r-msg').textContent=msg;
+  document.getElementById('r-v').textContent=vGot+'/'+vTotal;
+  document.getElementById('r-rs').textContent=scores.rs+'/'+RS.length;
+  document.getElementById('r-w').textContent=scores.w+'/'+WH.length;
+  document.getElementById('r-m').textContent=scores.m+'/'+MG.length;
+}
+
+function resetAll(){
+  scores={v:0,rs:0,w:0,m:0,mx:0};
+  mSel={left:null,right:null};mDone=new Array(VM.length).fill(false);mScore=0;
+  fAns=new Array(VF.length).fill('');selChip=null;done={};
+  buildVocabMatch();buildVocabFill();buildRS();buildWH();buildMG();buildMix();
+  goTab(0,document.querySelectorAll('.ntab')[0]);
+}
+
+buildVocabMatch();buildVocabFill();buildRS();buildWH();buildMG();buildMix();
+</script>
+</body>
+</html>

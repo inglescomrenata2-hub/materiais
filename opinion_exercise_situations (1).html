@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Expressing Opinions — Work Meeting Exercise</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --coral: #e8563a;
+    --coral-dark: #c44628;
+    --text: #1a1a1a;
+    --text-muted: #6b6860;
+    --text-hint: #9e9c96;
+    --bg: #faf9f6;
+    --surface: #ffffff;
+    --border: rgba(0,0,0,0.09);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --green: #085041;
+    --green-bg: #E1F5EE;
+    --green-border: #5DCAA5;
+    --red: #791F1F;
+    --red-bg: #FCEBEB;
+    --red-border: #F09595;
+    --purple: #3C3489;
+    --purple-bg: #EEEDFE;
+    --purple-border: #AFA9EC;
+  }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  header {
+    background: var(--coral);
+    padding: 2rem 1.5rem 1.75rem;
+    position: relative; overflow: hidden;
+  }
+  header::before {
+    content: ''; position: absolute;
+    top: -50px; right: -50px;
+    width: 220px; height: 220px;
+    border-radius: 50%; background: rgba(255,255,255,0.07);
+  }
+  .header-label {
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: rgba(255,255,255,0.65); margin-bottom: 5px;
+    position: relative; z-index: 1;
+  }
+  header h1 {
+    font-size: clamp(1.3rem, 4vw, 1.9rem);
+    font-weight: 600; color: #fff;
+    line-height: 1.2; margin-bottom: 5px;
+    position: relative; z-index: 1;
+  }
+  header p { font-size: 13px; color: rgba(255,255,255,0.75); position: relative; z-index: 1; }
+
+  main { max-width: 700px; margin: 0 auto; padding: 1.75rem 1.25rem 4rem; }
+
+  .progress-bar-wrap { background: var(--border); border-radius: 20px; height: 5px; margin-bottom: 1.5rem; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: var(--coral); border-radius: 20px; transition: width 0.4s ease; }
+  .progress-label { font-size: 12px; color: var(--text-hint); margin-bottom: 6px; }
+
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    display: none;
+    animation: fadeUp 0.3s ease both;
+  }
+  .question-card.active { display: block; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .q-number {
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--text-hint); margin-bottom: 10px;
+  }
+  .situation-box {
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    margin-bottom: 1.1rem;
+    border-left: 3px solid var(--coral);
+  }
+  .situation-label {
+    font-size: 10px; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--coral); margin-bottom: 5px;
+  }
+  .situation-text {
+    font-size: 14px; line-height: 1.7; color: var(--text);
+  }
+  .situation-text em { font-style: normal; font-weight: 600; }
+
+  .q-prompt { font-size: 14px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.5; }
+
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .opt {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 11px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    font-size: 14px; line-height: 1.5;
+    background: var(--surface);
+    color: var(--text);
+    transition: background 0.15s, border-color 0.15s;
+    text-align: left; width: 100%;
+  }
+  .opt:hover:not(.locked) { background: #f4f3f0; border-color: rgba(0,0,0,0.15); }
+  .opt.locked { cursor: default; pointer-events: none; }
+  .opt.correct { background: var(--green-bg); border-color: var(--green-border); }
+  .opt.correct .opt-letter { background: var(--green-border); color: #fff; }
+  .opt.wrong { background: var(--red-bg); border-color: var(--red-border); }
+  .opt.wrong .opt-letter { background: var(--red-border); color: #fff; }
+  .opt-letter {
+    font-size: 11px; font-weight: 600;
+    min-width: 22px; height: 22px;
+    border-radius: 50%;
+    background: #f0efe9;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; color: var(--text-muted);
+    margin-top: 1px;
+  }
+
+  .feedback {
+    display: none; margin-top: 12px;
+    padding: 11px 14px; border-radius: var(--radius-sm);
+    font-size: 13px; line-height: 1.6;
+  }
+  .feedback.show { display: block; }
+  .feedback.correct { background: var(--green-bg); color: var(--green); border-left: 3px solid var(--green-border); }
+  .feedback.wrong { background: var(--red-bg); color: var(--red); border-left: 3px solid var(--red-border); }
+
+  .next-btn {
+    display: none; margin-top: 14px;
+    padding: 10px 22px;
+    font-size: 14px; font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    border-radius: var(--radius-sm);
+    border: none; cursor: pointer;
+    background: var(--coral); color: #fff;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .next-btn:hover { background: var(--coral-dark); }
+  .next-btn:active { transform: scale(0.98); }
+  .next-btn.show { display: inline-block; }
+
+  .score-card {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2rem 1.5rem;
+    text-align: center;
+    animation: fadeUp 0.4s ease both;
+  }
+  .score-card.show { display: block; }
+  .score-circle {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; font-weight: 600;
+    margin: 0 auto 1rem;
+  }
+  .score-perfect { background: var(--green-bg); color: var(--green); }
+  .score-good { background: var(--purple-bg); color: var(--purple); }
+  .score-ok { background: #FAEEDA; color: #633806; }
+  .score-title { font-size: 18px; font-weight: 600; margin-bottom: 6px; }
+  .score-sub { font-size: 14px; color: var(--text-muted); margin-bottom: 1.5rem; line-height: 1.6; }
+  .restart-btn {
+    padding: 10px 24px;
+    font-size: 14px; font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(0,0,0,0.12);
+    cursor: pointer; background: var(--surface); color: var(--text);
+    transition: background 0.15s;
+  }
+  .restart-btn:hover { background: #f4f3f0; }
+
+  @media (max-width: 480px) {
+    .situation-text { font-size: 13px; }
+    .opt { font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <p class="header-label">ESL Brains · B1/B2 · Work Meetings</p>
+  <h1>What would you say?</h1>
+  <p>Choose the best expression for each work situation.</p>
+</header>
+
+<main>
+  <p class="progress-label" id="progress-label">Question 1 of 8</p>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progress-bar" style="width: 12.5%"></div>
+  </div>
+
+  <!-- Q1 -->
+  <div class="question-card active" id="q1">
+    <p class="q-number">Situation 1 of 8</p>
+    <div class="situation-box">
+      <p class="situation-label">The situation</p>
+      <p class="situation-text">Your manager proposes cutting the design budget by 50%. You strongly believe this is a mistake and want to express your disagreement clearly but professionally.</p>
+    </div>
+    <p class="q-prompt">Which expression is most appropriate?</p>
+    <div class="options">
+      <button class="opt" onclick="check(this,'q1','a','c')"><span class="opt-letter">A</span> "Hopefully, the design budget won't be cut."</button>
+      <button class="opt" onclick="check(this,'q1','b','c')"><span class="opt-letter">B</span> "According to me, the budget is fine."</button>
+      <button class="opt" onclick="check(this,'q1','c','c')"><span class="opt-letter">C</span> "I completely disagree — cutting the design budget will affect product quality."</button>
+    </div>
+    <div class="feedback" id="fb-q1"></div>
+    <button class="next-btn" id="next-q1" onclick="nextQ(1)">Next →</button>
+  </div>
+
+  <!-- Q2 -->
+  <div class="question-card" id="q2">
+    <p class="q-number">Situation 2 of 8</p>
+    <div class="situation-box">
+      <p class="situation-label">The situation</p>
+      <p class="situation-text">A colleague says the new software is easy to use. You partially agree, but you want to add that it actually took you two weeks to learn it properly.</p>
+    </div>
+    <p class="q-prompt">Which expression fits best?</p>
+    <div class="options">
+      <button class="opt" onclick="check(this,'q2','a','a')"><span class="opt-letter">A</span> "I see what you mean, but it actually took me two weeks to learn it properly."</button>
+      <button class="opt" onclick="check(this,'q2','b','a')"><span class="opt-letter">B</span> "I completely disagree. The software is terrible."</button>
+      <button class="opt" onclick="check(this,'q2','c','a')"><span class="opt-letter">C</span> "Theoretically, the software is easy."</button>
+    </div>
+    <div class="feedback" id="fb-q2"></div>
+    <button class="next-btn" id="next-q2" onclick="nextQ(2)">Next →</button>
+  </div>
+
+  <!-- Q3 -->
+  <div class="question-card" id="q3">
+    <p class="q-number">Situation 3 of 8</p>
+    <div class="situation-box">
+      <p class="situation-label">The situation</p>
+      <p class="situation-text">You want to share your personal point of view about a new company policy, making it clear this is your own opinion, not a fact.</p>
+    </div>
+    <p class="q-prompt">Which opener is most appropriate?</p>
+    <div class="options">
+      <button class="opt" onclick="check(this,'q3','a','b')"><span class="opt-letter">A</span> "Without a doubt, this policy is wrong."</button>
+      <button class="opt" onclick="check(this,'q3','b','b')"><span class="opt-letter">B</span> "From my perspective, this policy could create confusion among the team."</button>
+      <button class="opt" onclick="check(this,'q3','c','b')"><span class="opt-letter">C</span> "According to the policy, we need to follow the new rules."</button>
+    </div>
+    <div class="feedback" id="fb-q3"></div>
+    <button class="next-btn" id="next-q3" onclick="nextQ(3)">Next →</button>
+  </div>
+
+  <!-- Q4 -->
+  <div class="question-card" id="q4">
+    <p class="q-number">Situation 4 of 8</p>
+    <div class="situation-box">
+      <p class="situation-label">The situation</p>
+      <p class="situation-text">Your director mentions that a competitor launched a similar product last week. You want to reference this fact in your argument during the meeting.</p>
+    </div>
+    <p class="q-prompt">Which expression introduces the reference naturally?</p>
+    <div class="options">
+      <button class="opt" onclick="check(this,'q4','a','b')"><span class="opt-letter">A</span> "I am under the impression that our competitor launched a product."</button>
+      <button class="opt" onclick="check(this,'q4','b','b')"><span class="opt-letter">B</span> "According to our director, a competitor launched a similar product last week — so we need to act fast."</button>
+      <button class="opt" onclick="check(this,'q4','c','b')"><span class="opt-letter">C</span> "I suppose that a competitor launched something recently."</button>
+    </div>
+    <div class="feedback" id="fb-q4"></div>
+    <button class="next-btn" id="next-q4" onclick="nextQ(4)">Next →</button>
+  </div>
+
+  <!-- Q5 -->
+  <div class="question-card" id="q5">
+    <p class="q-number">Situation 5 of 8</p>
+    <div class="situation-box">
+      <p class="situation-label">The situation</p>
+      <p class="situation-text">Your team leader proposes a very tight deadline. You understand their reasoning, but you want to politely push back and suggest it may not be achievable.</p>
+    </div>
+    <p class="q-prompt">Which response is the most professional and diplomatic?</p>
+    <div class="options">
+      <button class="opt" onclick="check(this,'q5','a','b')"><span class="opt-letter">A</span> "I think otherwise. That deadline is impossible."</button>
+      <button class="opt" onclick="check(this,'q5','b','b')"><span class="opt-letter">B</span> "Yes, perhaps, but in my view we need at least two more weeks to deliver quality work."</button>
+      <button class="opt" onclick="check(this,'q5','c','b')"><span class="opt-letter">C</span> "Hopefully we can meet the deadline."</button>
+    </div>
+    <div class="feedback" id="fb-q5"></div>
+    <button class="next-btn" id="next-q5" onclick="nextQ(5)">Next →</button>
+  </div>
+
+  <!-- Q6 -->
+  <div class="question-card" id="q6">
+    <p class="q-number">Situation 6 of 8</p>
+    <div class="situation-box">
+      <p class="situation-label">The situation</p>
+      <p class="situation-text">A colleague is explaining a complex idea in the meeting. You follow their logic, but you want to add an important point they seem to have missed.</p>
+    </div>
+    <p class="q-prompt">Which expression acknowledges them while opening space for your point?</p>
+    <div class="options">
+      <button class="opt" onclick="check(this,'q6','a','c')"><span class="opt-letter">A</span> "I completely disagree with your idea."</button>
+      <button class="opt" onclick="check(this,'q6','b','c')"><span class="opt-letter">B</span> "Undoubtedly, your idea is correct."</button>
+      <button class="opt" onclick="check(this,'q6','c','c')"><span class="opt-letter">C</span> "I see what you are getting at, but we also need to consider the impact on the customer experience."</button>
+    </div>
+    <div class="feedback" id="fb-q6"></div>
+    <button class="next-btn" id="next-q6" onclick="nextQ(6)">Next →</button>
+  </div>
+
+  <!-- Q7 -->
+  <div class="question-card" id="q7">
+    <p class="q-number">Situation 7 of 8</p>
+    <div class="situation-box">
+      <p class="situation-label">The situation</p>
+      <p class="situation-text">You are not 100% certain about something, but you want to suggest a possible solution without sounding too confident or too vague.</p>
+    </div>
+    <p class="q-prompt">Which expression conveys the right level of certainty?</p>
+    <div class="options">
+      <button class="opt" onclick="check(this,'q7','a','a')"><span class="opt-letter">A</span> "I suppose that moving the meeting to Friday could work for everyone."</button>
+      <button class="opt" onclick="check(this,'q7','b','a')"><span class="opt-letter">B</span> "Without a doubt, Friday is the best day for the meeting."</button>
+      <button class="opt" onclick="check(this,'q7','c','a')"><span class="opt-letter">C</span> "I completely disagree that Friday works."</button>
+    </div>
+    <div class="feedback" id="fb-q7"></div>
+    <button class="next-btn" id="next-q7" onclick="nextQ(7)">Next →</button>
+  </div>
+
+  <!-- Q8 -->
+  <div class="question-card" id="q8">
+    <p class="q-number">Situation 8 of 8</p>
+    <div class="situation-box">
+      <p class="situation-label">The situation</p>
+      <p class="situation-text">The CFO presents financial results and says the company performed well. You want to emphasise that this is, without question, the best result in five years.</p>
+    </div>
+    <p class="q-prompt">Which expression adds the strongest emphasis?</p>
+    <div class="options">
+      <button class="opt" onclick="check(this,'q8','a','c')"><span class="opt-letter">A</span> "I suppose that this is a good result."</button>
+      <button class="opt" onclick="check(this,'q8','b','c')"><span class="opt-letter">B</span> "I am under the impression that results were okay."</button>
+      <button class="opt" onclick="check(this,'q8','c','c')"><span class="opt-letter">C</span> "Without a doubt, this is the best financial result we have seen in five years."</button>
+    </div>
+    <div class="feedback" id="fb-q8"></div>
+    <button class="next-btn" id="next-q8" onclick="nextQ(8)">Finish →</button>
+  </div>
+
+  <!-- Score -->
+  <div class="score-card" id="score-card">
+    <div class="score-circle" id="score-circle"></div>
+    <p class="score-title" id="score-title"></p>
+    <p class="score-sub" id="score-sub"></p>
+    <button class="restart-btn" onclick="restart()">Try again</button>
+  </div>
+
+</main>
+
+<script>
+const feedbacks = {
+  q1: {
+    c: { correct: true,  msg: 'Correct! "I completely disagree" is direct and professional. Adding a reason ("will affect product quality") makes it even stronger in a meeting.' },
+    a: { correct: false, msg: '"Hopefully" expresses a wish about the future — it doesn\'t communicate your disagreement. Try again!' },
+    b: { correct: false, msg: '"According to me" is not natural in English. Use "In my opinion", "To my mind", or "From my perspective" instead. Try again!' }
+  },
+  q2: {
+    a: { correct: true,  msg: 'Correct! "I see what you mean, but..." is perfect here — you acknowledge your colleague\'s point before adding your own experience.' },
+    b: { correct: false, msg: 'This is too strong for the situation. You partially agree, so a softer contrast works better. Try again!' },
+    c: { correct: false, msg: '"Theoretically" suggests something is true in theory but not in practice — that\'s not quite the right nuance here. Try again!' }
+  },
+  q3: {
+    b: { correct: true,  msg: 'Correct! "From my perspective" clearly signals this is your personal view, not a fact — ideal for policy discussions.' },
+    a: { correct: false, msg: '"Without a doubt" expresses certainty, not personal opinion. It doesn\'t signal that this is your view specifically. Try again!' },
+    c: { correct: false, msg: '"According to the policy" references an external source, not your own opinion. Try again!' }
+  },
+  q4: {
+    b: { correct: true,  msg: 'Correct! "According to [source]" is the natural way to reference information someone else provided. It also adds credibility to your argument.' },
+    a: { correct: false, msg: '"I am under the impression that" suggests you\'re not fully sure about the information. Here, the director stated it as a fact. Try again!' },
+    c: { correct: false, msg: '"I suppose" adds too much uncertainty to something that was stated as a fact in the meeting. Try again!' }
+  },
+  q5: {
+    b: { correct: true,  msg: 'Correct! "Yes, perhaps, but in my view..." is the most diplomatic choice — you acknowledge the leader\'s idea before presenting your counter-argument.' },
+    a: { correct: false, msg: '"I think otherwise" followed by "impossible" is too blunt for pushing back on a manager. It can sound disrespectful. Try again!' },
+    c: { correct: false, msg: '"Hopefully" only expresses a wish — it doesn\'t actually push back on the deadline at all. Try again!' }
+  },
+  q6: {
+    c: { correct: true,  msg: 'Correct! "I see what you are getting at, but..." shows you followed their reasoning and opens space for your additional point professionally.' },
+    a: { correct: false, msg: 'Starting with "I completely disagree" signals full rejection — not appropriate when you actually follow the logic. Try again!' },
+    b: { correct: false, msg: '"Undoubtedly" only agrees — it doesn\'t open space to add your own point. Try again!' }
+  },
+  q7: {
+    a: { correct: true,  msg: 'Correct! "I suppose that..." signals you\'re suggesting, not stating a fact — it\'s honest about your level of certainty without being too vague.' },
+    b: { correct: false, msg: '"Without a doubt" sounds too confident for a situation where you\'re not 100% sure. It might commit you to something you aren\'t certain about. Try again!' },
+    c: { correct: false, msg: '"I completely disagree" is for opposing an idea — not for making a tentative suggestion. Try again!' }
+  },
+  q8: {
+    c: { correct: true,  msg: 'Correct! "Without a doubt" is the strongest expression here — it emphasises certainty and conviction, perfect for highlighting an outstanding result.' },
+    a: { correct: false, msg: '"I suppose" is too tentative for emphasising a strong positive result. It actually weakens the message. Try again!' },
+    b: { correct: false, msg: '"I am under the impression that" suggests uncertainty — the opposite of what you want when highlighting a great achievement. Try again!' }
+  }
+};
+
+let score = 0;
+let current = 1;
+const total = 8;
+
+function check(btn, qId, chosen, correct) {
+  const card = document.getElementById(qId);
+  const opts = card.querySelectorAll('.opt');
+  opts.forEach(o => o.classList.add('locked'));
+
+  const letters = ['a','b','c'];
+  opts.forEach((o, i) => {
+    if (letters[i] === correct) o.classList.add('correct');
+    if (letters[i] === chosen && chosen !== correct) o.classList.add('wrong');
+  });
+
+  const data = feedbacks[qId][chosen];
+  const fb = document.getElementById('fb-' + qId);
+  fb.textContent = data.msg;
+  fb.className = 'feedback show ' + (data.correct ? 'correct' : 'wrong');
+
+  if (data.correct) score++;
+
+  document.getElementById('next-' + qId).classList.add('show');
+}
+
+function nextQ(n) {
+  document.getElementById('q' + n).classList.remove('active');
+  if (n < total) {
+    current = n + 1;
+    document.getElementById('q' + current).classList.add('active');
+    updateProgress();
+  } else {
+    showScore();
+  }
+}
+
+function updateProgress() {
+  const pct = (current / total) * 100;
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = 'Question ' + current + ' of ' + total;
+}
+
+function showScore() {
+  document.getElementById('progress-bar').style.width = '100%';
+  document.getElementById('progress-label').textContent = 'Completed!';
+
+  const circle = document.getElementById('score-circle');
+  const title = document.getElementById('score-title');
+  const sub = document.getElementById('score-sub');
+  const card = document.getElementById('score-card');
+
+  circle.textContent = score + '/' + total;
+
+  if (score === total) {
+    circle.className = 'score-circle score-perfect';
+    title.textContent = 'Perfect score!';
+    sub.textContent = 'Outstanding! You chose the right expression in every situation. You\'re ready to use these phrases confidently in real work meetings.';
+  } else if (score >= 6) {
+    circle.className = 'score-circle score-good';
+    title.textContent = 'Great job!';
+    sub.textContent = 'You have a strong grasp of professional opinion phrases. Review the questions you missed and pay attention to the difference between expressing certainty and softening your opinion.';
+  } else {
+    circle.className = 'score-circle score-ok';
+    title.textContent = 'Good effort!';
+    sub.textContent = 'Keep practising! Focus on the difference between phrases that agree, disagree, and acknowledge-but-counter — these are the most important for work meetings.';
+  }
+
+  card.classList.add('show');
+}
+
+function restart() {
+  score = 0; current = 1;
+  document.querySelectorAll('.question-card').forEach(c => {
+    c.classList.remove('active');
+    c.querySelectorAll('.opt').forEach(o => { o.className = 'opt'; });
+    c.querySelectorAll('.feedback').forEach(f => { f.className = 'feedback'; });
+    c.querySelectorAll('.next-btn').forEach(b => { b.classList.remove('show'); });
+  });
+  document.getElementById('score-card').classList.remove('show');
+  document.getElementById('q1').classList.add('active');
+  document.getElementById('progress-bar').style.width = '12.5%';
+  document.getElementById('progress-label').textContent = 'Question 1 of 8';
+}
+</script>
+</body>
+</html>

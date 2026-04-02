@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Expressing Opinions — Work Meetings</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --coral: #e8563a;
+    --text: #1a1a1a;
+    --text-muted: #6b6860;
+    --text-hint: #9e9c96;
+    --bg: #faf9f6;
+    --surface: #ffffff;
+    --border: rgba(0,0,0,0.09);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--coral);
+    padding: 2rem 1.5rem 1.75rem;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -50px; right: -50px;
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.07);
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: -70px; left: 25%;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+  }
+  .header-label {
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: rgba(255,255,255,0.65);
+    margin-bottom: 5px;
+    position: relative; z-index: 1;
+  }
+  header h1 {
+    font-size: clamp(1.4rem, 4vw, 2rem);
+    font-weight: 600; color: #fff;
+    line-height: 1.2; margin-bottom: 6px;
+    position: relative; z-index: 1;
+  }
+  header p {
+    font-size: 13px;
+    color: rgba(255,255,255,0.75);
+    position: relative; z-index: 1;
+  }
+  .header-tags {
+    display: flex; flex-wrap: wrap; gap: 7px;
+    margin-top: 12px;
+    position: relative; z-index: 1;
+  }
+  .htag {
+    font-size: 12px; padding: 3px 11px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.18);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.25);
+  }
+
+  main {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 1.75rem 1.25rem 4rem;
+  }
+
+  .hint-bar {
+    font-size: 12px; color: var(--text-hint);
+    margin-bottom: 1.5rem;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .hint-bar svg { flex-shrink: 0; }
+
+  .section { margin-bottom: 1.75rem; }
+
+  .section-header {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 10px;
+  }
+  .section-dot {
+    width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+  }
+  .dot-opinion { background: #7F77DD; }
+  .dot-disagree { background: #D85A30; }
+  .dot-concede { background: #BA7517; }
+  .dot-soften { background: #1D9E75; }
+
+  .section-title {
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.09em; text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 8px;
+  }
+
+  .phrase-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 13px 15px;
+    cursor: pointer;
+    transition: border-color 0.18s, background 0.18s, transform 0.1s;
+    user-select: none;
+  }
+  .phrase-card:hover { background: #f4f3f0; }
+  .phrase-card:active { transform: scale(0.98); }
+
+  .phrase-card.open-opinion  { background: #EEEDFE; border-color: #AFA9EC; }
+  .phrase-card.open-disagree { background: #FAECE7; border-color: #F0997B; }
+  .phrase-card.open-concede  { background: #FAEEDA; border-color: #EF9F27; }
+  .phrase-card.open-soften   { background: #E1F5EE; border-color: #5DCAA5; }
+
+  .phrase-en {
+    font-size: 14px; font-weight: 600;
+    color: var(--text); line-height: 1.4;
+    margin-bottom: 3px;
+  }
+  .open-opinion  .phrase-en { color: #3C3489; }
+  .open-disagree .phrase-en { color: #712B13; }
+  .open-concede  .phrase-en { color: #633806; }
+  .open-soften   .phrase-en { color: #085041; }
+
+  .phrase-pt {
+    font-size: 12px; color: var(--text-muted);
+    line-height: 1.4; margin-bottom: 7px;
+  }
+
+  .level-pill {
+    display: inline-block;
+    font-size: 10px; font-weight: 600;
+    padding: 2px 8px; border-radius: 20px;
+  }
+  .pill-essential { background: #E1F5EE; color: #085041; }
+  .pill-advanced  { background: #EEEDFE; color: #3C3489; }
+
+  .example-box {
+    display: none;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(0,0,0,0.08);
+    font-size: 13px; line-height: 1.6;
+    color: var(--text-muted);
+    font-style: italic;
+  }
+  .phrase-card.open-opinion  .example-box,
+  .phrase-card.open-disagree .example-box,
+  .phrase-card.open-concede  .example-box,
+  .phrase-card.open-soften   .example-box { display: block; }
+
+  .tip-box {
+    margin-top: 2rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    display: flex; gap: 12px; align-items: flex-start;
+  }
+  .tip-icon {
+    width: 32px; height: 32px; flex-shrink: 0;
+    border-radius: 50%;
+    background: #FAEEDA;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .tip-text { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+  .tip-text strong { font-weight: 600; color: var(--text); }
+
+  @media (max-width: 480px) {
+    .cards { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <p class="header-label">ESL Brains · B1/B2 · Work Meetings</p>
+  <h1>Expressing opinions</h1>
+  <p>Tap any card to see an example in a work context.</p>
+  <div class="header-tags">
+    <span class="htag">giving opinions</span>
+    <span class="htag">disagreeing politely</span>
+    <span class="htag">countering</span>
+    <span class="htag">softening</span>
+  </div>
+</header>
+
+<main>
+
+  <p class="hint-bar">
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="#9e9c96" stroke-width="1.2"/><path d="M8 7v5M8 5v.5" stroke="#9e9c96" stroke-width="1.4" stroke-linecap="round"/></svg>
+    Tap a card to expand the example sentence.
+  </p>
+
+  <!-- SECTION 1 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-dot dot-opinion"></div>
+      <span class="section-title">Giving your opinion</span>
+    </div>
+    <div class="cards">
+
+      <div class="phrase-card" onclick="toggle(this,'opinion')">
+        <div class="phrase-en">Personally, ...</div>
+        <div class="phrase-pt">Pessoalmente, ...</div>
+        <span class="level-pill pill-essential">essential</span>
+        <div class="example-box">"Personally, I think we should delay the launch until Q3."</div>
+      </div>
+
+      <div class="phrase-card" onclick="toggle(this,'opinion')">
+        <div class="phrase-en">To my mind, ...</div>
+        <div class="phrase-pt">Na minha opinião, ...</div>
+        <span class="level-pill pill-essential">essential</span>
+        <div class="example-box">"To my mind, the budget proposal doesn't cover all the risks."</div>
+      </div>
+
+      <div class="phrase-card" onclick="toggle(this,'opinion')">
+        <div class="phrase-en">From my perspective, ...</div>
+        <div class="phrase-pt">Do meu ponto de vista, ...</div>
+        <span class="level-pill pill-essential">essential</span>
+        <div class="example-box">"From my perspective, the marketing team needs more resources."</div>
+      </div>
+
+      <div class="phrase-card" onclick="toggle(this,'opinion')">
+        <div class="phrase-en">In my view, ...</div>
+        <div class="phrase-pt">Na minha visão, ...</div>
+        <span class="level-pill pill-essential">essential</span>
+        <div class="example-box">"In my view, this partnership could be very profitable."</div>
+      </div>
+
+      <div class="phrase-card" onclick="toggle(this,'opinion')">
+        <div class="phrase-en">As far as I'm concerned, ...</div>
+        <div class="phrase-pt">No que me diz respeito, ...</div>
+        <span class="level-pill pill-advanced">advanced</span>
+        <div class="example-box">"As far as I'm concerned, the deadline is not realistic."</div>
+      </div>
+
+      <div class="phrase-card" onclick="toggle(this,'opinion')">
+        <div class="phrase-en">I am under the impression that ...</div>
+        <div class="phrase-pt">Tenho a impressão de que ...</div>
+        <span class="level-pill pill-advanced">advanced</span>
+        <div class="example-box">"I am under the impression that the client hasn't seen the final version yet."</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SECTION 2 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-dot dot-disagree"></div>
+      <span class="section-title">Disagreeing politely</span>
+    </div>
+    <div class="cards">
+
+      <div class="phrase-card" onclick="toggle(this,'disagree')">
+        <div class="phrase-en">I completely disagree ...</div>
+        <div class="phrase-pt">Discordo completamente ...</div>
+        <span class="level-pill pill-essential">essential</span>
+        <div class="example-box">"I completely disagree — cutting the team now will affect delivery."</div>
+      </div>
+
+      <div class="phrase-card" onclick="toggle(this,'disagree')">
+        <div class="phrase-en">Well, I don't quite agree with ...</div>
+        <div class="phrase-pt">Bem, não concordo bem com ...</div>
+        <span class="level-pill pill-essential">essential</span>
+        <div class="example-box">"Well, I don't quite agree with the timeline presented here."</div>
+      </div>
+
+      <div class="phrase-card" onclick="toggle(this,'disagree')">
+        <div class="phrase-en">No, I'm not sure about that because ...</div>
+        <div class="phrase-pt">Não tenho certeza disso porque ...</div>
+        <span class="level-pill pill-essential">essential</span>
+        <div class="example-box">"No, I'm not sure about that because the data doesn't support it yet."</div>
+      </div>
+
+      <div class="phrase-card" onclick="toggle(this,'disagree')">
+        <div class="phrase-en">Well, I see things rather differently ...</div>
+        <div class="phrase-pt">Vejo as coisas de forma diferente ...</div>
+        <span class="level-pill pill-advanced">advanced</span>
+        <div class="example-box">"Well, I see things rather differently — the risk is actually very low."</div>
+      </div>
+
+      <div class="phrase-card" onclick="toggle(this,'disagree')">
+        <div class="phrase-en">I think otherwise.</div>
+        <div class="phrase-pt">Penso de forma diferente.</div>
+        <span class="level-pill pill-advanced">advanced</span>
+        <div class="example-box">"She said the project was on track, but I think otherwise."</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SECTION 3 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-dot dot-concede"></div>
+      <span class="section-title">Acknowledging but countering</span>
+    </div>
+    <div class="cards">
+
+      <div class="phrase-card" onclick="toggle(this,'concede')">
+        <div class="phrase-en">I see what you mean, but ...</div>
+        <div class="phrase-pt">Entendo o que você quer dizer, mas ...</div>
+        <span class="level-pill pill-essential">essential</span>
+        <div class="example-box">"I see what you mean, but we need to consider the legal implications first."</div>
+      </div>
+
+      <div class="phrase-card" onclick="toggle(this,'concede')">
+        <div class="phrase-en">Yes, perhaps, but in my view ...</div>
+        <div class="phrase-pt">Sim, talvez, mas na minha visão ...</div>
+        <span class="level-pill pill-essential">essential</span>
+        <div class="example-box">"Yes, perhaps, but in my view the cost savings are not worth the quality loss."</div>
+      </div>
+
+      <div class="phrase-card" onclick="toggle(this,'concede')">
+        <div class="phrase-en">I see your point, but I think otherwise ...</div>
+        <div class="phrase-pt">Entendo seu ponto, mas penso diferente ...</div>
+        <span class="level-pill pill-essential">essential</span>
+        <div class="example-box">"I see your point, but I think otherwise — our competitors are already ahead."</div>
+      </div>
+
+      <div class="phrase-card" onclick="toggle(this,'concede')">
+        <div class="phrase-en">I see what you are getting at, but ...</div>
+        <div class="phrase-pt">Entendo aonde você quer chegar, mas ...</div>
+        <span class="level-pill pill-advanced">advanced</span>
+        <div class="example-box">"I see what you are getting at, but the proposal needs more detail before we decide."</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SECTION 4 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-dot dot-soften"></div>
+      <span class="section-title">Softening & referencing</span>
+    </div>
+    <div class="cards">
+
+      <div class="phrase-card" onclick="toggle(this,'soften')">
+        <div class="phrase-en">I suppose that ...</div>
+        <div class="phrase-pt">Suponho que ...</div>
+        <span class="level-pill pill-essential">essential</span>
+        <div class="example-box">"I suppose that we could extend the deadline by one week."</div>
+      </div>
+
+      <div class="phrase-card" onclick="toggle(this,'soften')">
+        <div class="phrase-en">I guess that ...</div>
+        <div class="phrase-pt">Acho que ...</div>
+        <span class="level-pill pill-essential">essential</span>
+        <div class="example-box">"I guess that the client will need more time to review the contract."</div>
+      </div>
+
+      <div class="phrase-card" onclick="toggle(this,'soften')">
+        <div class="phrase-en">According to ..., ...</div>
+        <div class="phrase-pt">De acordo com ..., ...</div>
+        <span class="level-pill pill-essential">essential</span>
+        <div class="example-box">"According to the latest report, sales dropped 12% in Q1."</div>
+      </div>
+
+      <div class="phrase-card" onclick="toggle(this,'soften')">
+        <div class="phrase-en">Without a doubt, ...</div>
+        <div class="phrase-pt">Sem dúvida, ...</div>
+        <span class="level-pill pill-essential">essential</span>
+        <div class="example-box">"Without a doubt, this is the strongest proposal we've received."</div>
+      </div>
+
+      <div class="phrase-card" onclick="toggle(this,'soften')">
+        <div class="phrase-en">Theoretically, ...</div>
+        <div class="phrase-pt">Teoricamente, ...</div>
+        <span class="level-pill pill-advanced">advanced</span>
+        <div class="example-box">"Theoretically, we could launch in two months, but the team is already at capacity."</div>
+      </div>
+
+      <div class="phrase-card" onclick="toggle(this,'soften')">
+        <div class="phrase-en">Undoubtedly, ...</div>
+        <div class="phrase-pt">Indubitavelmente, ...</div>
+        <span class="level-pill pill-advanced">advanced</span>
+        <div class="example-box">"Undoubtedly, the new strategy will require a bigger investment upfront."</div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="tip-box">
+    <div class="tip-icon">💡</div>
+    <div class="tip-text">
+      <strong>Pro tip:</strong> Always pair disagreement with a reason — <em>"I don't quite agree with that <strong>because</strong>..."</em> sounds far more professional than disagreeing alone. The "acknowledging but countering" phrases are your best tools in meetings.
+    </div>
+  </div>
+
+</main>
+
+<script>
+function toggle(card, type) {
+  const wasOpen = card.classList.contains('open-' + type);
+  document.querySelectorAll('.phrase-card').forEach(c => {
+    c.className = 'phrase-card';
+  });
+  if (!wasOpen) card.classList.add('open-' + type);
+}
+</script>
+</body>
+</html>
